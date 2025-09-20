@@ -29,7 +29,24 @@ app.get("/", (req, res) => {
 });
 
 // your code here!
+app.get("/topRankings", async (req, res) => {
+  try {
+    // Query parameters with default values
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = parseInt(req.query.offset) || 0;
 
+    // Fetch data from MongoDB with pagination
+    const topCoders = await Leaderboard.find()
+      .skip(offset)
+      .limit(limit)
+      .sort({ global_rank: 1 }); // Assuming global_rank ascending order
+
+    res.status(200).json(topCoders);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 // ==end==
 
 module.exports = { app, db };
